@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a33">
+<title>Galaxy Airlines — Cabin Control</title>
+<style>
+:root{--navy:#071a33;--navy2:#10294b;--gold:#e4b565;--bg:#08182c;--panel:#10243e;--panel2:#142d4b;--text:#eef5ff;--muted:#9bb0c9;--green:#4cdb9a;--red:#ff6677;--blue:#69b9ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#19375c 0,#08182c 55%,#050e1b 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 4px 15px;border-bottom:1px solid #284260}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:22px}
+.brand h1{font-size:18px;margin:0;letter-spacing:2px}
+.brand small{display:block;color:var(--gold);letter-spacing:3px;margin-top:3px}
+.clock{font-size:12px;color:var(--muted);text-align:right}
+main{max-width:900px;margin:0 auto}
+h2{font-size:15px;letter-spacing:1.5px;text-transform:uppercase;color:#b8cce2;margin:20px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:linear-gradient(145deg,#142d4b,#0d2038);border:1px solid #294666;border-radius:17px;padding:15px;box-shadow:0 10px 24px #0002}
+.card.wide{grid-column:1/-1}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.label{font-size:13px;font-weight:700;color:#dce9f8}
+.status{font-size:11px;padding:5px 9px;border-radius:99px;background:#243b56;color:#a8bed6;white-space:nowrap}
+.status.on{background:#123d34;color:var(--green)}
+.status.warn{background:#493124;color:#ffc17a}
+.big{font-size:22px;font-weight:750;margin:12px 0 5px}
+.desc{font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:12px}
+button{border:1px solid #426184;background:#1a3555;color:white;border-radius:12px;padding:12px 10px;font-size:14px;font-weight:700;min-height:46px;touch-action:manipulation;cursor:pointer}
+button:active{transform:scale(.98)}
+button.primary{background:#224b74;border-color:#4e84b7}
+button.gold{background:#4b3b22;border-color:#9c7943;color:#ffdfa8}
+button.danger{background:#492938;border-color:#8c4758}
+button.full{width:100%}
+button:disabled{opacity:.5}
+.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.controls.three{grid-template-columns:repeat(3,1fr)}
+.switchline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.switch{width:62px;height:36px;border-radius:30px;background:#384b61;border:1px solid #52677e;position:relative;cursor:pointer;touch-action:manipulation}
+.switch:after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#e8f1fb;transition:.18s}
+.switch.active{background:#1b7758;border-color:#38c68b}
+.switch.active:after{left:30px;background:white}
+.lights{height:12px;border-radius:99px;margin:13px 0;background:#33475d;box-shadow:none;transition:.25s}
+.lights.bright{background:#ffe5a0;box-shadow:0 0 22px #ffe5a077}
+.lights.dim{background:#92a7ff;box-shadow:0 0 13px #92a7ff55}
+.level{font-size:12px;color:var(--muted)}
+.phase{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.phase button{font-size:12px;padding:10px 5px}
+.phase button.selected{outline:2px solid var(--gold);background:#4a3b22;color:#ffe4ae}
+.talk{display:flex;gap:10px;align-items:center}
+.talk-icon{width:46px;height:46px;border-radius:14px;background:#213e60;display:grid;place-items:center;font-size:22px}
+.footer{color:#738aa5;text-align:center;font-size:11px;padding:20px 5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#e4b565;color:#08182c;font-weight:800;padding:11px 16px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+@media(min-width:700px){body{padding-left:24px;padding-right:24px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card.wide{grid-column:1/-1}.brand h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><div class="logo">✦</div><div><h1>GALAXY AIRLINES</h1><small>CABIN CONTROL</small></div></div>
+<div class="clock"><div>SIMULATION MODE</div><div id="time">--:--</div></div>
+</header>
+
+<h2>Cabin controls / Ovládání kabiny</h2>
+<div class="grid">
+<section class="card">
+<div class="card-top"><span class="label">Cabin lighting / Osvětlení</span><span class="status" id="lightStatus">OFF</span></div>
+<div class="big" id="lightLabel">Lights off</div>
+<div class="lights" id="lightBar"></div>
+<div class="controls three">
+<button onclick="setLights('off')">OFF</button>
+<button onclick="setLights('dim')">DIM</button>
+<button class="gold" onclick="setLights('bright')">BRIGHT</button>
+</div>
+</section>
+
+<section class="card">
+<div class="card-top"><span class="label">Seatbelt sign / Pásy</span><span class="status" id="beltStatus">OFF</span></div>
+<div class="big" id="beltLabel">Seatbelt sign off</div>
+<div class="desc">Pouze simulovaný indikátor</div>
+<button class="full primary" onclick="toggle('belt')">Toggle / Zapnout–vypnout</button>
+</section>
+
+<section class="card">
+<div class="card-top"><span class="label">No smoking sign / Zákaz kouření</span><span class="status" id="smokeStatus">OFF</span></div>
+<div class="big" id="smokeLabel">Sign off</div>
+<div class="desc">Simulace světelného symbolu</div>
+<button class="full primary" onclick="toggle('smoke')">Toggle / Zapnout–vypnout</button>
+</section>
+
+<section class="card wide">
+<div class="card-top"><span class="label">Crew speaking / Mluvení posádky</span><span class="status" id="crewStatus">OFF</span></div>
+<div class="talk" style="margin:12px 0">
+<div class="talk-icon">🎙️</div><div><div class="big" style="margin:0" id="crewLabel">Crew mic inactive</div><div class="desc" style="margin:4px 0 0">Falešný indikátor mikrofonu – nic se nenahrává ani nepřehrává.</div></div>
+</div>
+<button class="full gold" onclick="toggle('crew')">Crew mic ON / OFF · Mikrofon posádky</button>
+</section>
+
+<section class="card wide">
+<div class="card-top"><span class="label">Flight phase / Fáze letu</span><span class="status" id="phaseStatus">BOARDING</span></div>
+<div class="desc">Vyber fázi pro změnu displeje. Jde pouze o vizuální simulaci.</div>
+<div class="phase">
+<button class="selected" onclick="phase('BOARDING',this)">Boarding</button>
+<button onclick="phase('TAXI',this)">Taxi</button>
+<button onclick="phase('TAKE-OFF',this)">Take-off</button>
+<button onclick="phase('CRUISE',this)">Cruise</button>
+<button onclick="phase('TURBULENCE',this)">Turbulence</button>
+<button onclick="phase('LANDING',this)">Landing</button>
+<button onclick="phase('ARRIVED',this)">Arrived</button>
+<button onclick="phase('DISEMBARK',this)">Disembark</button>
+<button onclick="phase('CUSTOM',this)">Custom</button>
+</div>
+</section>
+</div>
+<div class="footer">Galaxy Airlines • Offline cabin mock panel • No real aircraft systems are controlled</div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const state={light:'off',belt:false,smoke:false,crew:false,phase:'BOARDING'};
+function showToast(t){let x=document.getElementById('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1400)}
+function setLights(v){state.light=v;document.getElementById('lightStatus').textContent=v.toUpperCase();document.getElementById('lightStatus').className='status '+(v!=='off'?'on':'');document.getElementById('lightLabel').textContent={off:'Lights off',dim:'Dim cabin lights',bright:'Cabin lights bright'}[v];let bar=document.getElementById('lightBar');bar.className='lights '+(v==='dim'?'dim':v==='bright'?'bright':'');showToast('Cabin lighting: '+v.toUpperCase())}
+function toggle(k){state[k]=!state[k];let on=state[k];let map={belt:['beltStatus','beltLabel','Seatbelt sign on','Seatbelt sign off'],smoke:['smokeStatus','smokeLabel','No smoking sign on','Sign off'],crew:['crewStatus','crewLabel','Crew mic active','Crew mic inactive']};let [status,label,onText,offText]=map[k];document.getElementById(status).textContent=on?'ON':'OFF';document.getElementById(status).className='status '+(on?'on':'');document.getElementById(label).textContent=on?onText:offText;showToast((k==='crew'?'Crew mic':k==='belt'?'Seatbelt sign':'No smoking sign')+' '+(on?'ON':'OFF'))}
+function phase(p,btn){state.phase=p;document.getElementById('phaseStatus').textContent=p;document.querySelectorAll('.phase button').forEach(b=>b.classList.remove('selected'));if(btn)btn.classList.add('selected');showToast('Phase: '+p)}
+function updateTime(){let d=new Date();document.getElementById('time').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+updateTime();setInterval(updateTime,60000);
+</script>
+</body></html>
